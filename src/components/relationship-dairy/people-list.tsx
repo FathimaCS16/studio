@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import Image from "next/image";
+import { Plus, UserPlus, Users, Search } from "lucide-react";
 import { PersonDetails } from "./person-details";
 import { Button } from "@/components/ui/button";
 import type { Person } from "@/lib/types";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 const initialPeople: Person[] = [
   {
@@ -13,6 +16,7 @@ const initialPeople: Person[] = [
     photoUrl: "https://picsum.photos/seed/101/200/200",
     number: "555-123-4567",
     address: "123 Main St, Anytown, USA",
+    email: "jane.doe@example.com",
     relationshipType: "friend",
     voiceNotes: [],
   },
@@ -22,6 +26,7 @@ const initialPeople: Person[] = [
     photoUrl: "https://picsum.photos/seed/102/200/200",
     number: "555-987-6543",
     address: "456 Oak Ave, Anytown, USA",
+    email: "john.smith@example.com",
     relationshipType: "partner",
     voiceNotes: [],
   },
@@ -32,6 +37,7 @@ export function PeopleList() {
   const [selectedPerson, setSelectedPerson] = useState<Person | null>(
     initialPeople[0] || null
   );
+  const [searchQuery, setSearchQuery] = useState("");
 
   const handleAddPerson = () => {
     const newPerson: Person = {
@@ -40,6 +46,7 @@ export function PeopleList() {
       photoUrl: `https://picsum.photos/seed/${Math.random()}/200/200`,
       number: "",
       address: "",
+      email: "",
       relationshipType: "friend",
       voiceNotes: [],
     };
@@ -65,30 +72,51 @@ export function PeopleList() {
     }
   };
 
+  const filteredPeople = people.filter((person) =>
+    person.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
-    <div className="grid md:grid-cols-3 gap-6">
+    <div className="grid md:grid-cols-3 gap-8">
       <div className="md:col-span-1">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold">Contacts</h2>
-          <Button size="sm" onClick={handleAddPerson}>
-            <Plus className="mr-2 h-4 w-4" /> Add Person
-          </Button>
-        </div>
-        <div className="space-y-2">
-          {people.map((person) => (
-            <button
-              key={person.id}
-              onClick={() => setSelectedPerson(person)}
-              className={`w-full text-left p-2 rounded-md ${
-                selectedPerson?.id === person.id
-                  ? "bg-accent text-accent-foreground"
-                  : "hover:bg-muted"
-              }`}
-            >
-              {person.name}
-            </button>
-          ))}
-        </div>
+        <Card>
+            <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-bold flex items-center gap-2"><Users className="h-5 w-5"/> Contacts</h2>
+                    <Button size="icon" variant="ghost" onClick={handleAddPerson}>
+                        <UserPlus className="h-5 w-5" />
+                    </Button>
+                </div>
+                <div className="relative mb-4">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                        placeholder="Search contacts..." 
+                        className="pl-8" 
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+                <div className="space-y-2 h-[60vh] overflow-y-auto">
+                {filteredPeople.map((person) => (
+                    <button
+                    key={person.id}
+                    onClick={() => setSelectedPerson(person)}
+                    className={`w-full text-left p-2 rounded-md flex items-center gap-3 ${
+                        selectedPerson?.id === person.id
+                        ? "bg-primary text-primary-foreground"
+                        : "hover:bg-muted"
+                    }`}
+                    >
+                        <Image src={person.photoUrl} alt={person.name} width={40} height={40} className="rounded-full h-10 w-10 object-cover" />
+                        <div>
+                            <p className="font-semibold">{person.name}</p>
+                            <p className={`text-xs ${selectedPerson?.id === person.id ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{person.relationshipType}</p>
+                        </div>
+                    </button>
+                ))}
+                </div>
+            </CardContent>
+        </Card>
       </div>
       <div className="md:col-span-2">
         {selectedPerson ? (
@@ -99,7 +127,8 @@ export function PeopleList() {
           />
         ) : (
           <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 h-full py-12 text-center">
-            <h3 className="text-lg font-semibold">No Contact Selected</h3>
+            <Users className="h-16 w-16 text-muted-foreground/30" />
+            <h3 className="mt-4 text-lg font-semibold">No Contact Selected</h3>
             <p className="mt-1 text-sm text-muted-foreground">
               Select a contact from the list or add a new one.
             </p>

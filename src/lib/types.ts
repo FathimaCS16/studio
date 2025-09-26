@@ -25,6 +25,7 @@ export type Person = {
   photoUrl: string;
   number: string;
   address: string;
+  email: string;
   relationshipType: "partner" | "family member" | "friend";
   voiceNotes: VoiceNote[];
 };

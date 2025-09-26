@@ -1,9 +1,8 @@
-
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
-import { Phone, Home, Trash2, Edit, Save, X, Lightbulb, Upload } from "lucide-react";
+import { Phone, Home, Trash2, Edit, Save, X, Lightbulb, Upload, Mail } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -25,6 +24,17 @@ import type { Person, VoiceNote } from "@/lib/types";
 import { SuggestionForm } from "./suggestion-form";
 import { VoiceRecorder } from "./voice-recorder";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 type PersonDetailsProps = {
   person: Person;
@@ -39,6 +49,12 @@ export function PersonDetails({
 }: PersonDetailsProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedPerson, setEditedPerson] = useState(person);
+
+  useEffect(() => {
+    setEditedPerson(person);
+    setIsEditing(false);
+  }, [person]);
+
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -66,6 +82,11 @@ export function PersonDetails({
     onUpdatePerson(editedPerson);
     setIsEditing(false);
   };
+
+  const handleCancel = () => {
+    setEditedPerson(person);
+    setIsEditing(false);
+  }
 
   const handleCall = () => {
     alert(`Calling ${person.name} at ${person.number}... (simulation)`);
@@ -137,7 +158,7 @@ export function PersonDetails({
                     </SelectContent>
                 </Select>
               ) : (
-                <CardDescription>{person.relationshipType}</CardDescription>
+                <CardDescription className="capitalize">{person.relationshipType}</CardDescription>
               )}
             </div>
           </div>
@@ -150,7 +171,7 @@ export function PersonDetails({
                 <Button
                   size="icon"
                   variant="ghost"
-                  onClick={() => setIsEditing(false)}
+                  onClick={handleCancel}
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -164,13 +185,28 @@ export function PersonDetails({
                 >
                   <Edit className="h-4 w-4" />
                 </Button>
-                <Button
-                  size="icon"
-                  variant="destructive"
-                  onClick={() => onDeletePerson(person.id)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      size="icon"
+                      variant="destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete {person.name} from your contacts.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => onDeletePerson(person.id)}>Delete</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </>
             )}
           </div>
@@ -183,28 +219,35 @@ export function PersonDetails({
             <TabsTrigger value="voice-notes">Voice Notes</TabsTrigger>
             <TabsTrigger value="suggestions">AI Suggestions</TabsTrigger>
           </TabsList>
-          <TabsContent value="details" className="pt-4">
+          <TabsContent value="details" className="pt-6">
             {isEditing ? (
                  <div className="space-y-4">
                     <div className="space-y-2">
                         <Label>Phone Number</Label>
-                        <Input name="number" value={editedPerson.number} onChange={handleInputChange} />
+                        <Input name="number" value={editedPerson.number} onChange={handleInputChange} placeholder="e.g. 555-123-4567" />
+                    </div>
+                     <div className="space-y-2">
+                        <Label>Email</Label>
+                        <Input name="email" type="email" value={editedPerson.email} onChange={handleInputChange} placeholder="e.g. contact@example.com" />
                     </div>
                     <div className="space-y-2">
                         <Label>Address</Label>
-                        <Input name="address" value={editedPerson.address} onChange={handleInputChange} />
+                        <Input name="address" value={editedPerson.address} onChange={handleInputChange} placeholder="e.g. 123 Main St, Anytown, USA" />
                     </div>
                  </div>
             ) : (
-                <div className="space-y-4">
+                <div className="space-y-4 text-sm">
                     <div className="flex items-center gap-4">
                         <Phone className="h-5 w-5 text-muted-foreground" />
-                        <span>{person.number}</span>
-                        <Button variant="outline" size="sm" onClick={handleCall}>Call</Button>
+                        <a href={`tel:${person.number}`} className="text-primary hover:underline">{person.number || "Not available"}</a>
+                    </div>
+                     <div className="flex items-center gap-4">
+                        <Mail className="h-5 w-5 text-muted-foreground" />
+                        <a href={`mailto:${person.email}`} className="text-primary hover:underline">{person.email || "Not available"}</a>
                     </div>
                     <div className="flex items-center gap-4">
                         <Home className="h-5 w-5 text-muted-foreground" />
-                        <span>{person.address}</span>
+                        <span>{person.address || "Not available"}</span>
                     </div>
                 </div>
             )}
@@ -220,5 +263,3 @@ export function PersonDetails({
     </Card>
   );
 }
-
-    
