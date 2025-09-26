@@ -28,3 +28,11 @@ export type Person = {
   relationshipType: "partner" | "family member" | "friend";
   voiceNotes: VoiceNote[];
 };
+
+export type MedicalReport = {
+  id: string;
+  title: string;
+  category: "lab-results" | "prescriptions" | "imaging" | "other";
+  date: string;
+  fileCount: number;
+};
