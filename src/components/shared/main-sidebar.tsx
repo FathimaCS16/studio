@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Pill, Heart, FileText, Home, PanelLeft } from "lucide-react"
+import { Pill, Heart, FileText, Home, PanelLeft, LayoutDashboard } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -19,13 +19,18 @@ import { Button } from "../ui/button"
 const menuItems = [
   {
     href: "/dashboard",
-    icon: Home,
+    icon: LayoutDashboard,
     label: "Dashboard",
+  },
+  {
+    href: "/dashboard/pills",
+    icon: Pill,
+    label: "Pills Reminder",
   },
   {
     href: "/relationship-dairy",
     icon: Heart,
-    label: "Relationship Dairy",
+    label: "Relationship Diary",
   },
   {
     href: "/medical-report",
