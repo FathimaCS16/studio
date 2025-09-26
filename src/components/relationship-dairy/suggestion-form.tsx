@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Wand2, Loader2, Lightbulb, MessageSquare, Gift } from "lucide-react";
+import type { Person } from "@/lib/types";
 
 type FormState = {
   data: GenerateRelationshipSuggestionsOutput | null;
@@ -50,7 +51,7 @@ function SubmitButton() {
   );
 }
 
-export function SuggestionForm() {
+export function SuggestionForm({ person }: { person: Person }) {
   const [formKey, setFormKey] = useState(0);
 
   const formAction = async (
@@ -59,10 +60,8 @@ export function SuggestionForm() {
   ): Promise<FormState> => {
     const pastConversations = formData.get("pastConversations") as string;
     const currentEmotions = formData.get("currentEmotions") as string;
-    const relationshipType = formData.get("relationshipType") as string;
-    const personName = formData.get("personName") as string;
     
-    if (!pastConversations || !currentEmotions || !relationshipType || !personName) {
+    if (!pastConversations || !currentEmotions) {
         return { data: null, error: "Please fill out all fields." };
     }
 
@@ -70,8 +69,8 @@ export function SuggestionForm() {
       const result = await getRelationshipSuggestions({
         pastConversations,
         currentEmotions,
-        relationshipType,
-        personName,
+        relationshipType: person.relationshipType,
+        personName: person.name,
       });
       return { data: result, error: null };
     } catch (e) {
@@ -83,35 +82,16 @@ export function SuggestionForm() {
   const [state, dispatch] = useFormState(formAction, initialState);
 
   return (
-    <>
+    <div className="space-y-6">
       <Card>
         <form action={dispatch} key={formKey}>
           <CardHeader>
-            <CardTitle>Nurture Your Bond</CardTitle>
+            <CardTitle>Nurture Your Bond with {person.name}</CardTitle>
             <CardDescription>
               Tell us a bit about your relationship to get personalized ideas.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                    <Label htmlFor="personName">Person's Name</Label>
-                    <Input id="personName" name="personName" placeholder="e.g., Jane Doe" required />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="relationshipType">Relationship Type</Label>
-                    <Select name="relationshipType" required>
-                        <SelectTrigger id="relationshipType">
-                        <SelectValue placeholder="Select a type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                        <SelectItem value="partner">Partner</SelectItem>
-                        <SelectItem value="family member">Family Member</SelectItem>
-                        <SelectItem value="friend">Friend</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-            </div>
             <div className="space-y-2">
               <Label htmlFor="currentEmotions">Your Current Emotions</Label>
               <Input id="currentEmotions" name="currentEmotions" placeholder="e.g., Happy, stressed, excited" required />
@@ -136,8 +116,8 @@ export function SuggestionForm() {
       </Card>
       
       {state.data && (
-        <div className="mt-8 space-y-6 animate-in fade-in-50 duration-500">
-            <h2 className="text-2xl font-bold text-center font-headline">Here are some ideas for you and {state.data && document.querySelector<HTMLInputElement>('input[name="personName"]')?.value || ''}</h2>
+        <div className="space-y-6 animate-in fade-in-50 duration-500">
+            <h2 className="text-2xl font-bold text-center font-headline">Here are some ideas for you and {person.name}</h2>
             <div className="grid md:grid-cols-3 gap-6">
                 <Card>
                     <CardHeader>
@@ -172,6 +152,6 @@ export function SuggestionForm() {
             </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

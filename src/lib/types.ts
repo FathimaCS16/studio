@@ -12,3 +12,19 @@ export type CaregiverMessage = {
   timestamp: string;
   message: string;
 };
+
+export type VoiceNote = {
+  id: string;
+  audioUrl: string;
+  createdAt: string;
+};
+
+export type Person = {
+  id: string;
+  name: string;
+  photoUrl: string;
+  number: string;
+  address: string;
+  relationshipType: "partner" | "family member" | "friend";
+  voiceNotes: VoiceNote[];
+};

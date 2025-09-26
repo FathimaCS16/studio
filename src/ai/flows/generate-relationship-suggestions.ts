@@ -19,7 +19,8 @@ const GenerateRelationshipSuggestionsInputSchema = z.object({
   relationshipType: z
     .string()
     .describe(
-      'The type of relationship (e.g., family member, partner, friend).'n    ),
+      'The type of relationship (e.g., family member, partner, friend).'
+    ),
   personName: z.string().describe('The name of the person.'),
 });
 export type GenerateRelationshipSuggestionsInput = z.infer<
