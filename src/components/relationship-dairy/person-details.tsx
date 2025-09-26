@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
-import { Phone, Home, Trash2, Edit, Save, X, Lightbulb } from "lucide-react";
+import { Phone, Home, Trash2, Edit, Save, X, Lightbulb, Upload } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -46,6 +47,17 @@ export function PersonDetails({
     setEditedPerson({ ...editedPerson, [name]: value });
   };
 
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setEditedPerson({ ...editedPerson, photoUrl: reader.result as string });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSelectChange = (value: Person["relationshipType"]) => {
     setEditedPerson({ ...editedPerson, relationshipType: value });
   };
@@ -82,13 +94,26 @@ export function PersonDetails({
       <CardHeader>
         <div className="flex justify-between items-start">
           <div className="flex items-center gap-4">
-            <Image
-              src={editedPerson.photoUrl}
-              alt={editedPerson.name}
-              width={80}
-              height={80}
-              className="rounded-full"
-            />
+            <div className="relative">
+                <Image
+                src={editedPerson.photoUrl}
+                alt={editedPerson.name}
+                width={80}
+                height={80}
+                className="rounded-full object-cover w-20 h-20"
+                />
+                {isEditing && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full">
+                        <Button asChild variant="ghost" size="icon" className="text-white hover:bg-black/50">
+                            <label htmlFor="photo-upload">
+                                <Upload className="h-6 w-6" />
+                                <span className="sr-only">Upload photo</span>
+                            </label>
+                        </Button>
+                        <Input id="photo-upload" type="file" className="hidden" accept="image/*" onChange={handlePhotoChange}/>
+                    </div>
+                )}
+            </div>
             <div>
               {isEditing ? (
                 <Input
@@ -162,10 +187,6 @@ export function PersonDetails({
             {isEditing ? (
                  <div className="space-y-4">
                     <div className="space-y-2">
-                        <Label>Photo URL</Label>
-                        <Input name="photoUrl" value={editedPerson.photoUrl} onChange={handleInputChange} />
-                    </div>
-                    <div className="space-y-2">
                         <Label>Phone Number</Label>
                         <Input name="number" value={editedPerson.number} onChange={handleInputChange} />
                     </div>
@@ -199,3 +220,5 @@ export function PersonDetails({
     </Card>
   );
 }
+
+    
