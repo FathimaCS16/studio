@@ -178,6 +178,9 @@ export function PersonDetails({
               </>
             ) : (
               <>
+                <Button size="icon" variant="outline" onClick={handleCall}>
+                  <Phone className="h-4 w-4" />
+                </Button>
                 <Button
                   size="icon"
                   variant="outline"

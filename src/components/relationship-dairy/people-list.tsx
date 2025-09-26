@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Plus, UserPlus, Users, Search } from "lucide-react";
+import { UserPlus, Users, Search } from "lucide-react";
 import { PersonDetails } from "./person-details";
 import { Button } from "@/components/ui/button";
 import type { Person } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const initialPeople: Person[] = [
   {
@@ -77,10 +78,10 @@ export function PeopleList() {
   );
 
   return (
-    <div className="grid md:grid-cols-3 gap-8">
+    <div className="grid md:grid-cols-3 gap-8 items-start">
       <div className="md:col-span-1">
-        <Card>
-            <CardContent className="p-4">
+        <Card className="h-full">
+            <CardContent className="p-4 flex flex-col h-full">
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-xl font-bold flex items-center gap-2"><Users className="h-5 w-5"/> Contacts</h2>
                     <Button size="icon" variant="ghost" onClick={handleAddPerson}>
@@ -96,25 +97,27 @@ export function PeopleList() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />
                 </div>
-                <div className="space-y-2 h-[60vh] overflow-y-auto">
-                {filteredPeople.map((person) => (
-                    <button
-                    key={person.id}
-                    onClick={() => setSelectedPerson(person)}
-                    className={`w-full text-left p-2 rounded-md flex items-center gap-3 ${
-                        selectedPerson?.id === person.id
-                        ? "bg-primary text-primary-foreground"
-                        : "hover:bg-muted"
-                    }`}
-                    >
-                        <Image src={person.photoUrl} alt={person.name} width={40} height={40} className="rounded-full h-10 w-10 object-cover" />
-                        <div>
-                            <p className="font-semibold">{person.name}</p>
-                            <p className={`text-xs ${selectedPerson?.id === person.id ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{person.relationshipType}</p>
-                        </div>
-                    </button>
-                ))}
-                </div>
+                <ScrollArea className="flex-1">
+                  <div className="space-y-2 pr-4">
+                    {filteredPeople.map((person) => (
+                        <button
+                        key={person.id}
+                        onClick={() => setSelectedPerson(person)}
+                        className={`w-full text-left p-2 rounded-md flex items-center gap-3 transition-colors ${
+                            selectedPerson?.id === person.id
+                            ? "bg-primary text-primary-foreground"
+                            : "hover:bg-muted"
+                        }`}
+                        >
+                            <Image src={person.photoUrl} alt={person.name} width={40} height={40} className="rounded-full h-10 w-10 object-cover" />
+                            <div>
+                                <p className="font-semibold">{person.name}</p>
+                                <p className={`text-xs capitalize ${selectedPerson?.id === person.id ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{person.relationshipType}</p>
+                            </div>
+                        </button>
+                    ))}
+                  </div>
+                </ScrollArea>
             </CardContent>
         </Card>
       </div>
@@ -126,7 +129,7 @@ export function PeopleList() {
             onDeletePerson={handleDeletePerson}
           />
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 h-full py-12 text-center">
+          <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 h-full py-12 text-center min-h-[400px]">
             <Users className="h-16 w-16 text-muted-foreground/30" />
             <h3 className="mt-4 text-lg font-semibold">No Contact Selected</h3>
             <p className="mt-1 text-sm text-muted-foreground">
